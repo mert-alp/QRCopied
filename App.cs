@@ -165,11 +165,11 @@ class Binding : IDisposable
 class ShortcutForm : SoftForm
 {
     readonly Binding binding;
-    readonly TextBox field = new TextBox();
+    readonly Label field = new Label();
     readonly Label status = new Label();
     readonly Button save = new Button();
     Keys candidate;
-    public ShortcutForm(Binding b) : base(430, 224)
+    public ShortcutForm(Binding b) : base(362, 238)
     {
         binding = b;
         Text = "QRCopied  •  Kısayol";
@@ -179,21 +179,21 @@ class ShortcutForm : SoftForm
         Font = new Font("Segoe UI", 10);
         var title =
             new Label { Text = "Yeni kısayola bas", ForeColor = Ink.Text, Font = new Font("Segoe UI Semibold", 14) };
-        title.SetBounds(20, 16, 390, 32);
-        field.ReadOnly = true;
+        title.SetBounds(20, 13, 320, 32);
+        StartPosition = FormStartPosition.CenterParent;
         field.BorderStyle = BorderStyle.None;
         field.BackColor = Ink.Card;
         field.ForeColor = Ink.Mint;
-        field.TextAlign = HorizontalAlignment.Center;
+        field.TextAlign = ContentAlignment.MiddleCenter;
         field.Font = new Font("Segoe UI Semibold", 16);
-        field.SetBounds(24, 62, 382, 42);
-        status.SetBounds(22, 107, 385, 53);
+        field.SetBounds(31, 59, 300, 36);
+        status.SetBounds(22, 112, 318, 60);
         var reset = new Button { Text = "Varsayılan" };
-        reset.SetBounds(22, 166, 114, 36);
+        reset.SetBounds(22, 179, 108, 38);
         var cancel = new Button { Text = "İptal", DialogResult = DialogResult.Cancel };
-        cancel.SetBounds(208, 166, 94, 36);
+        cancel.SetBounds(153, 179, 84, 38);
         save.Text = "Kaydet";
-        save.SetBounds(311, 166, 96, 36);
+        save.SetBounds(246, 179, 94, 38);
         foreach (var btn in new[] { reset, cancel, save })
         {
             btn.FlatStyle = FlatStyle.Flat;
@@ -209,7 +209,7 @@ class ShortcutForm : SoftForm
         reset.Click += delegate
         {
             Choose(Binding.Default);
-            field.Focus();
+            ActiveControl = null;
         };
         save.Click += delegate
         {
@@ -220,7 +220,7 @@ class ShortcutForm : SoftForm
             {
                 status.Text = error;
                 status.ForeColor = Color.Salmon;
-                field.Focus();
+                ActiveControl = null;
             }
         };
         Choose(b.Current);
@@ -233,21 +233,30 @@ class ShortcutForm : SoftForm
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        Ink.Box(e.Graphics, Ink.Card, 22, 51, 386, 52, 10);
+        Ink.Box(e.Graphics, Ink.Card, 22, 51, 318, 52, 10);
     }
+    [DllImport("user32.dll")]
+    static extern short GetKeyState(int key);
     void Choose(Keys k)
     {
+        Keys code = k & Keys.KeyCode;
+        if (code == Keys.LWin || code == Keys.RWin) {
+            status.Text = "Windows tuşu desteklenmiyor. Ctrl veya Alt ile bir tuş seç.";
+            status.ForeColor = Color.Salmon;
+            return;
+        }
         candidate = k;
         field.Text = Binding.Label(k);
         save.Enabled = Binding.Valid(k);
         status.ForeColor = save.Enabled ? Ink.Muted : Color.Salmon;
-        status.Text = "Ctrl veya Alt ile bir harf ya da rakam seç.\nF1–F11 tuşlarını tek başına da kullanabilirsin.";
+        status.Text = "Ctrl veya Alt ile harf ya da rakam seç.\nF1–F11 tek başına da kullanılabilir.";
     }
     protected override bool ProcessCmdKey(ref Message msg, Keys k)
     {
         if (k == Keys.Escape || k == Keys.Enter || k == Keys.Tab || k == (Keys.Shift | Keys.Tab))
             return base.ProcessCmdKey(ref msg, k);
         Keys c = k & Keys.KeyCode;
+        if ((GetKeyState(91) & 0x8000) != 0 || (GetKeyState(92) & 0x8000) != 0) { Choose(Keys.LWin); return true; }
         if (c != Keys.ControlKey && c != Keys.ShiftKey && c != Keys.Menu)
             Choose(k);
         return true;
@@ -403,6 +412,7 @@ class Host : NativeWindow, IDisposable
                     try
                     {
                         Reader.Copy(value);
+                        panel.Remember(kind,value);
                         Info(kind + " kopyalandı", true);
                     }
                     catch (Exception)

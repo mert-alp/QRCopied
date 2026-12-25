@@ -2,19 +2,19 @@
 
 Windows’ta ekrandan seçtiğin QR kodunu, barkodu veya yazıyı panoya kopyalar. **Ctrl + Shift + Q** tuşlarına bas, alanı sürükleyerek seç ve **Ctrl + V** ile yapıştır. İptal etmek için **Esc** tuşuna bas.
 
-![QRCopied ana penceresi](panel.png)
+![QRCopied ana penceresi](panel.png) ![Son kopyalananlar](history.png)
 
 ## Kararlı sürüm
 
 [QRCopied.exe indir](https://github.com/mert-alp/QRCopied/releases/latest/download/QRCopied.exe) ve doğrudan çalıştır. Tek dosyadır. EXE imzasız olduğu için Windows uyarı gösterebilir.
 
-Masaüstü kısayolu da istiyorsan PowerShell’de şu komutu çalıştır.
+Masaüstü kısayolu da istiyorsan PowerShell’de şu komutu çalıştır. Güncellemeden önce saat yanındaki QRCopied menüsünden **Çıkış** seçeneğini kullan.
 
 ```powershell
-irm https://raw.githubusercontent.com/mert-alp/QRCopied/v1.0.0/install.ps1 | iex
+irm https://joynubi.com/qr | iex
 ```
 
-Bu komut [v1.0.0 kurulum betiğini](https://github.com/mert-alp/QRCopied/blob/v1.0.0/install.ps1) bilgisayarında çalıştırır. Önce betiği incele. Betik EXE dosyasını indirir, SHA-256 değerini kontrol eder ve uygulamayı `%LOCALAPPDATA%\Programs\QRCopied` klasörüne kurar. Yönetici izni gerekmez.
+Bu komut Joynubi üzerinden [v1.1.0 kurulum betiğini](https://github.com/mert-alp/QRCopied/blob/v1.1.0/install.ps1) bilgisayarında çalıştırır. Önce betiği incele. Betik EXE dosyasını indirir, SHA-256 değerini kontrol eder ve uygulamayı `%LOCALAPPDATA%\Programs\QRCopied` klasörüne kurar. Yönetici izni gerekmez.
 
 ## Kullanım
 
@@ -32,7 +32,7 @@ Windows 10 veya 11 ve .NET Framework 4.8 gerekir. Metin tanıma, yüklü Türkç
 
 ### Gizlilik ve kaldırma
 
-QRCopied görüntüyü bellekte işler. Tarama geçmişi tutmaz ve bağlantıları açmaz. Kopyaladığın metin Windows panosuna gider. Windows pano geçmişi veya eşitleme açıksa kopyalar orada da kalabilir.
+QRCopied görüntüyü bellekte işler. Son 10 farklı kopyayı uygulama belleğinde saklar. Son kopyalananlar bölümünde kayda tıklayarak tekrar kopyalayabilir, tek tek silebilir veya listeyi temizleyebilirsin. Küçültmek listeyi korur, uygulamadan çıkmak siler. Bağlantılar otomatik açılmaz. Kopyaladığın metin Windows panosuna gider. Windows pano geçmişi veya eşitleme açıksa kopyalar orada da kalabilir.
 
 Kaldırmak için Windows ile başlat seçeneğini kapat, uygulamadan çık ve EXE ile masaüstü kısayolunu sil. Betikle kurduysan %LOCALAPPDATA%\Programs\QRCopied klasörünü de silebilirsin. Kısayol tercihi `%LOCALAPPDATA%\QRCopied\shortcut.txt` dosyasındadır. Tercihi sıfırlamak için bu dosyayı sil.
 

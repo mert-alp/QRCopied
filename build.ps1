@@ -20,7 +20,7 @@ try {
     . "$PSScriptRoot\compile.ps1"
     Build-QRCopied
     if ($Test) {
-        foreach ($name in 'Verify','TestKeys','Smoke') {
+        foreach ($name in 'Verify','TestKeys','Smoke','HistoryTest') {
             Build-QRCopied $name
             & ".\$name.exe"
             if ($LASTEXITCODE) { throw "$name failed" }

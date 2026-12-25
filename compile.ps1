@@ -12,6 +12,6 @@ function Build-QRCopied([string]$entry){
   if($LASTEXITCODE){throw "Smoke build failed"}
   return
  }
- & "$fw\csc.exe" /nologo /optimize /win32icon:qr.ico /r:zxing.dll /resource:zxing.dll /resource:logo.jpg /resource:LICENSE /resource:THIRD-PARTY.txt /resource:Apache-2.0.txt @refs @options App.cs TextScan.cs Ui.cs Version.cs
+ & "$fw\csc.exe" /nologo /optimize /win32icon:qr.ico /r:zxing.dll /resource:zxing.dll /resource:logo.jpg /resource:LICENSE /resource:THIRD-PARTY.txt /resource:Apache-2.0.txt @refs @options App.cs TextScan.cs Ui.cs History.cs Version.cs
  if($LASTEXITCODE){throw "Build failed"}
 }

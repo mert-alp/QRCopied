@@ -64,7 +64,15 @@ class Tile : Button
 {
     readonly int width;
     readonly Action<Graphics, bool> paint;
-    bool hover;
+    bool hover,keyboardFocus;
+    protected override void OnGotFocus(EventArgs e)
+    {
+        keyboardFocus = (GetKeyState((int)Keys.Tab) & 0x8000) != 0;
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern short GetKeyState(int key);
     public Tile(string title, int x, int y, int w, int h, Action click, Action<Graphics, bool> draw)
     {
         width = w;
@@ -95,9 +103,10 @@ class Tile : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
+        g.Clear(BackColor);
         Ink.Setup(g, (float)Width / width);
         paint(g, hover);
-        if (Focused && ShowFocusCues)
+        if (Focused && ShowFocusCues && keyboardFocus)
             using (var pen = new Pen(Color.White, 1)) using (
                 var path = Ink.Path(2, 2, width - 5, (int)(Height * width / Width) - 5, 8)) g.DrawPath(pen, path);
     }
@@ -139,14 +148,14 @@ class SoftForm : Form
             m.Result = new IntPtr(2);
     }
 }
-class PanelForm : SoftForm
+partial class PanelForm : SoftForm
 {
     readonly string link =
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "QRCopied.lnk");
     readonly Tile shortcut, startup;
     bool enabled;
     string key = "";
-    public PanelForm(Action select, Action edit, Action quit) : base(362, 312)
+    public PanelForm(Action select, Action edit, Action quit) : base(362, 364)
     {
         Text = "QRCopied";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -203,7 +212,7 @@ class PanelForm : SoftForm
                 g.DrawLine(p, 22, 12, 12, 22);
             }
         });
-        var exit = new Tile("Çıkış", 268, 262, 74, 36, quit, delegate(Graphics g, bool hot) {
+        var exit = new Tile("Çıkış", 268, 315, 74, 36, quit, delegate(Graphics g, bool hot) {
             Ink.Label(g, "Çıkış", 4, 0, 68, 36, 13, hot ? Color.Salmon : Ink.Muted, true, true);
             using (var pen = new Pen(hot ? Color.Salmon : Ink.Muted, 1.5f))
             {
@@ -212,6 +221,7 @@ class PanelForm : SoftForm
             }
         });
         Controls.AddRange(new Control[] { capture, shortcut, startup, hide, close, exit });
+        InitHistory();
         Resize += delegate
         {
             if (WindowState == FormWindowState.Minimized)
@@ -230,6 +240,7 @@ class PanelForm : SoftForm
     {
         base.OnPaint(e);
         var g = e.Graphics;
+        if(historyOpen){DrawHistory(g);return;}
         using (var stream = typeof(PanelForm).Assembly.GetManifestResourceStream("logo.jpg"))
         using (var logo = Image.FromStream(stream))
         {
@@ -239,8 +250,8 @@ class PanelForm : SoftForm
 
         Ink.Label(g, "QRCopied", 72, 13, 182, 29, 20, Ink.Text, true);
         Ink.Label(g, "QR  ·  Barkod  ·  Metin", 73, 40, 185, 22, 13, Ink.Muted);
-        Ink.Box(g, key.Length == 0 ? Color.Orange : Ink.Mint, 24, 277, 8, 8, 4);
-        Ink.Label(g, key.Length == 0 ? "Kısayol atanamadı" : "Taramaya hazır", 40, 263, 215, 35, 13, Ink.Muted);
+        Ink.Box(g, key.Length == 0 ? Color.Orange : Ink.Mint, 24, 330, 8, 8, 4);
+        Ink.Label(g, key.Length == 0 ? "Kısayol atanamadı" : "Taramaya hazır", 40, 316, 215, 35, 13, Ink.Muted);
     }
     void Toggle()
     {
@@ -280,6 +291,7 @@ class PanelForm : SoftForm
     public void OpenPanel()
     {
         RefreshToggle();
+        if(historyOpen)ShowHistory(false);
         Show();
         WindowState = FormWindowState.Normal;
         Activate();

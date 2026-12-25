@@ -1,8 +1,8 @@
 & {
     $ErrorActionPreference = 'Stop'
     if ($env:OS -ne 'Windows_NT') { throw 'QRCopied requires Windows.' }
-    $url = 'https://github.com/mert-alp/QRCopied/releases/download/v1.0.0/QRCopied.exe'
-    $expected = '6663F7BE633B01CDB6788A78889FB7B0A6E213AB653253F3D9CD7BAC2D5F99B0'
+    $url = 'https://github.com/mert-alp/QRCopied/releases/download/v1.1.0/QRCopied.exe'
+    $expected = 'DF49EF26C2D0DE5FD86B42A5318B86E07191C97AF4AAB5908C22CC8AFC3B34AF'
     $dir = Join-Path $env:LOCALAPPDATA 'Programs\QRCopied'
     $exe = Join-Path $dir 'QRCopied.exe'
     $tmp = Join-Path $dir ([IO.Path]::GetRandomFileName())
