@@ -30,9 +30,9 @@ class HistoryTest
             Application.EnableVisualStyles();
             var list = new RecentCopies();
             for (int i = 0; i < 12; i++)
-                list.Add("Metin", i.ToString());
+                list.Add("QR code", i.ToString());
             Assert(list.Count == 10 && list[9].Value == "2");
-            list.Add("Metin", "5");
+            list.Add("QR code", "5");
             Assert(list.Count == 10 && list[0].Value == "5");
             list.Remove(0);
             Assert(list.Count == 9);
@@ -48,25 +48,25 @@ class HistoryTest
                 f.UpdateKey("Ctrl + Shift + Q");
                 f.Show();
                 for (int i = 0; i < 12; i++)
-                    f.Remember("Metin", "Kayıt " + i);
-                f.Remember("QR kodu", "https://github.com/mert-alp/QRCopied");
-                f.Remember("Barkod", "5901234123457");
-                f.Remember("Metin", "İstanbul ve İzmir\r\nTürkçe karakterler");
+                    f.Remember("QR code", "Scan " + i);
+                f.Remember("QR code", "https://github.com/mert-alp/QRCopied");
+                f.Remember("Barcode", "5901234123457");
+                f.Remember("2D code", "Sample product\r\nBatch 2026");
                 Snap(f, "qrhome");
-                Click(f, "Son kopyalananlar");
+                Click(f, "Recent scans");
                 Snap(f, "qrrecent");
-                Click(f, "Kopyala");
-                Assert(result == "İstanbul ve İzmir\r\nTürkçe karakterler");
-                Click(f, "Sonraki");
-                Click(f, "Sonraki");
-                Click(f, "Kopyala");
-                Assert(result == "Kayıt 6");
-                Click(f, "Kaydı sil");
-                Click(f, "Tümünü temizle");
-                Click(f, "Tümünü temizle");
-                Assert(!f.Controls.OfType<Tile>().Any(c => c.Visible && c.AccessibleName == "Kopyala"));
-                Click(f, "Geri");
-                Assert(f.Controls.OfType<Tile>().Any(c => c.Visible && c.AccessibleName == "Alan seç"));
+                Click(f, "Copy");
+                Assert(result == "Sample product\r\nBatch 2026");
+                Click(f, "Next");
+                Click(f, "Next");
+                Click(f, "Copy");
+                Assert(result == "Scan 6");
+                Click(f, "Remove scan");
+                Click(f, "Clear history");
+                Click(f, "Clear history");
+                Assert(!f.Controls.OfType<Tile>().Any(c => c.Visible && c.AccessibleName == "Copy"));
+                Click(f, "Back");
+                Assert(f.Controls.OfType<Tile>().Any(c => c.Visible && c.AccessibleName == "Scan code"));
             }
             Console.WriteLine("10 cap, duplicate, paging, recopy, remove, clear, back OK");
             return 0;

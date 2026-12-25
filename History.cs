@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -79,7 +79,7 @@ partial class PanelForm
     void InitHistory()
     {
         recentButton =
-            new Tile("Son kopyalananlar", 20, 261, 322, 46, delegate { ShowHistory(true); },
+            new Tile("Recent scans", 20, 261, 322, 46, delegate { ShowHistory(true); },
                      delegate(Graphics g, bool hot) {
                          Ink.Box(g, hot ? Ink.Line : Ink.Card, 0, 0, 321, 45, 12);
                          using (var pen = new Pen(Ink.Muted, 1.6f))
@@ -88,42 +88,42 @@ partial class PanelForm
                              g.DrawLines(pen, new[] { new Point(26, 17), new Point(26, 23), new Point(30, 25) });
                              g.DrawLines(pen, new[] { new Point(298, 18), new Point(303, 23), new Point(298, 28) });
                          }
-                         Ink.Label(g, "Son kopyalananlar", 46, 0, 194, 45, 14, Ink.Text, true);
+                         Ink.Label(g, "Recent scans", 46, 0, 194, 45, 14, Ink.Text, true);
                          Ink.Label(g, recent.Count.ToString(), 244, 0, 42, 45, 14, Ink.Mint, true, true);
                      });
         Controls.Add(recentButton);
         recentButton.TabIndex = 3;
         home = new Control[Controls.Count];
         Controls.CopyTo(home, 0);
-        HistoryButton("Geri",16,13,36,36,delegate{
+        HistoryButton("Back",16,13,36,36,delegate{
             ShowHistory(false);},delegate(Graphics g,bool hot){
             using(var pen=new Pen(hot?Ink.Mint:Ink.Text,2)){
                 g.DrawLines(pen,new[]{new Point(21,10),new Point(13,18),new Point(21,26)});
     }
 });
-clear = HistoryButton("Tümünü temizle", 245, 13, 100, 36,
+clear = HistoryButton("Clear history", 245, 13, 100, 36,
                       delegate {
                           if (confirmClear)
                           {
                               recent.Clear();
                               page = 0;
-                              RefreshHistory("Geçmiş temizlendi");
+                              RefreshHistory("History cleared");
                           }
                           else
                           {
                               confirmClear = true;
-                              feedback = "Tüm kayıtlar silinsin mi?";
+                              feedback = "Clear all scans?";
                               Invalidate(true);
                           }
                       },
                       delegate(Graphics g, bool hot) {
-                          Ink.Label(g, confirmClear ? "Evet, sil" : "Temizle", 0, 0, 100, 36, 13,
+                          Ink.Label(g, confirmClear ? "Clear all" : "Clear", 0, 0, 100, 36, 13,
                                     hot || confirmClear ? Color.Salmon : Ink.Muted, true, true);
                       });
 for (int i = 0; i < 4; i++)
 {
     int row = i;
-    entries[i] = HistoryButton("Kopyala", 20, 83 + i * 56, 278, 52,
+    entries[i] = HistoryButton("Copy", 20, 83 + i * 56, 278, 52,
                                delegate {
                                    int index = page * 4 + row;
                                    if (index >= recent.Count)
@@ -135,12 +135,12 @@ for (int i = 0; i < 4; i++)
                                    }
                                    catch (Exception)
                                    {
-                                       RefreshHistory("Panoya kopyalanamadı");
+                                       RefreshHistory("Could not copy to clipboard");
                                        return;
                                    }
                                    Remember(entry.Kind, entry.Value);
                                    page = 0;
-                                   RefreshHistory("Kopyalandı   ·   Ctrl + V ile yapıştır");
+                                   RefreshHistory("Copied   ·   Press Ctrl + V to paste");
                                },
                                delegate(Graphics g, bool hot) {
                                    int index = page * 4 + row;
@@ -152,12 +152,12 @@ for (int i = 0; i < 4; i++)
                                              Ink.Mint, true);
                                    Ink.Label(g, item.Preview, 12, 21, 258, 26, 14, Ink.Text);
                                });
-    deletes[i] = HistoryButton("Kaydı sil", 298, 83 + i * 56, 44, 52,
+    deletes[i] = HistoryButton("Remove scan", 298, 83 + i * 56, 44, 52,
                                delegate {
                                    int index = page * 4 + row;
                                    if (index < recent.Count)
                                        recent.Remove(index);
-                                   RefreshHistory("Kayıt silindi");
+                                   RefreshHistory("Scan removed");
                                },
                                delegate(Graphics g, bool hot) {
                                    Ink.Box(g, Ink.Card, -12, 0, 55, 51, 10);
@@ -168,21 +168,21 @@ for (int i = 0; i < 4; i++)
                                    }
                                });
 }
-previous = HistoryButton("Önceki", 20, 312, 84, 38,
+previous = HistoryButton("Previous", 20, 312, 84, 38,
                          delegate {
                              page--;
                              RefreshHistory(null);
                          },
                          delegate(Graphics g, bool hot) {
-                             Ink.Label(g, "‹  Önceki", 0, 0, 84, 38, 14, hot ? Ink.Mint : Ink.Text, true, true);
+                             Ink.Label(g, "‹  Previous", 0, 0, 84, 38, 14, hot ? Ink.Mint : Ink.Text, true, true);
                          });
-next = HistoryButton("Sonraki", 258, 312, 84, 38,
+next = HistoryButton("Next", 258, 312, 84, 38,
                      delegate {
                          page++;
                          RefreshHistory(null);
                      },
                      delegate(Graphics g, bool hot) {
-                         Ink.Label(g, "Sonraki  ›", 0, 0, 84, 38, 14, hot ? Ink.Mint : Ink.Text, true, true);
+                         Ink.Label(g, "Next  ›", 0, 0, 84, 38, 14, hot ? Ink.Mint : Ink.Text, true, true);
                      });
 }
 void ShowHistory(bool show)
@@ -215,18 +215,18 @@ void RefreshHistory(string text)
 }
 void DrawHistory(Graphics g)
 {
-    Ink.Label(g, "Son kopyalananlar", 53, 10, 194, 42, 18, Ink.Text, true);
-    Ink.Label(g, feedback ?? "Tekrar kopyalamak için bir kayda tıkla.", 20, 46, 325, 26, 13,
+    Ink.Label(g, "Recent scans", 53, 10, 194, 42, 18, Ink.Text, true);
+    Ink.Label(g, feedback ?? "Click a scan to copy it again.", 20, 46, 325, 26, 13,
               confirmClear       ? Color.Salmon
               : feedback == null ? Ink.Muted
                                  : Ink.Mint);
     if (recent.Count == 0)
     {
         Ink.Scan(g, 181, 143, Ink.Mint);
-        Ink.Label(g, "Henüz kayıt yok", 16, 164, 330, 30, 17, Ink.Text, true, true);
-        Ink.Label(g, "İlk taraman burada görünecek.", 10, 195, 342, 28, 14, Ink.Muted, false, true);
+        Ink.Label(g, "No scans yet", 16, 164, 330, 30, 17, Ink.Text, true, true);
+        Ink.Label(g, "Your first scan will appear here.", 10, 195, 342, 28, 14, Ink.Muted, false, true);
     }
-    Ink.Label(g, recent.Count > 4 ? (page + 1) + " / " + ((recent.Count + 3) / 4) : "Çıkışta geçmiş silinir", 70, 312,
+    Ink.Label(g, recent.Count > 4 ? (page + 1) + " / " + ((recent.Count + 3) / 4) : "Cleared on exit", 70, 312,
               222, 38, 13, Ink.Muted, false, true);
 }
 protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

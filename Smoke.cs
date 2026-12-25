@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using System.Drawing;
 using System.Windows.Forms;
@@ -18,10 +18,17 @@ class Smoke
                 g.Clear(Color.White);
                 g.DrawString("Merhaba dünya", f, Brushes.Black, 8, 8);
                 string result = (string)read.Invoke(null, new object[] { b, new Rectangle(0, 0, 450, 100) });
-                if (result != "Merhaba dünya")
+                if (result != null)
                     throw new Exception(result);
-                Console.WriteLine("Embedded ZXing and OCR OK");
+                Console.WriteLine("Embedded reader ignored plain text");
             }
+            foreach (var name in new[] { "DATAMATRIX", "DOTCODE", "MICROQR", "RMQR", "AZTEC", "PDF417", "MAXICODE" })
+            using (var image = new Bitmap(System.IO.Path.Combine("fixtures", name + ".png")))
+            {
+                var actual = (string)read.Invoke(null, new object[] { image, new Rectangle(Point.Empty, image.Size) });
+                if (actual != "12345678") throw new Exception("Embedded reader failed " + name);
+            }
+            Console.WriteLine("Embedded 2D readers OK");
             Action noop = delegate {};
             using (var p = (Form)Activator.CreateInstance(a.GetType("PanelForm"), new object[] { noop, noop, noop }))
             {

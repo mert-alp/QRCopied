@@ -22,7 +22,7 @@ class Preview
         {
             var focus = GetForegroundWindow();
             var work = Screen.PrimaryScreen.WorkingArea;
-            n.Present("QR kodu kopyalandı", true, new Rectangle(work.Right - 30, work.Bottom - 30, 24, 24));
+            n.Present("2D code copied", true, new Rectangle(work.Right - 30, work.Bottom - 30, 24, 24));
             Application.DoEvents();
             Console.WriteLine("focus preserved " + (focus == GetForegroundWindow()) + " in bounds " +
                               work.Contains(n.Bounds));
@@ -34,7 +34,7 @@ class Preview
                 System.Threading.Thread.Sleep(15);
             }
             Console.WriteLine("closed " + !n.Visible);
-            n.Present("Kod veya metin bulunamadı", false, new Rectangle(work.Left, work.Top, 24, 24));
+            n.Present("No code found", false, new Rectangle(work.Left, work.Top, 24, 24));
             Application.DoEvents();
             Snap(n, "warning");
             n.Clear();

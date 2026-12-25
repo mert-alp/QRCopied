@@ -3,3 +3,10 @@ ZXing.Net by Michael Jahn and contributors, based on ZXing by the ZXing authors.
 Source: https://github.com/micjahn/ZXing.Net
 Package: https://www.nuget.org/packages/ZXing.Net/0.16.11
 License: Apache License 2.0 (see Apache-2.0.txt).
+ZXingCpp 0.5.6, Windows x64 native library by Axel Waggershauser and contributors.
+Source: https://github.com/zxing-cpp/zxing-cpp
+License: Apache License 2.0 (see Apache-2.0.txt).
+
+DotCode patterns and corner ordering adapted from Zint backend/dotcode.c.
+Source: https://github.com/zint/zint/blob/master/backend/dotcode.c
+License: BSD-3-Clause (see ZINT-LICENSE.txt). Test images generated with Zint.

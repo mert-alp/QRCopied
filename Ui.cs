@@ -160,7 +160,7 @@ partial class PanelForm : SoftForm
         Text = "QRCopied";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         enabled = File.Exists(link);
-        var capture = new Tile("Alan seç", 20, 78, 322, 54,
+        var capture = new Tile("Scan code", 20, 78, 322, 54,
                                delegate {
                                    Hide();
                                    select();
@@ -171,10 +171,10 @@ partial class PanelForm : SoftForm
                                                                        hot ? Color.FromArgb(146, 255, 224) : Ink.Mint,
                                                                        hot ? Ink.Mint : Color.FromArgb(65, 209, 194)))
                                        g.FillPath(b, path);
-                                   Ink.Scan(g, 117, 27, Ink.Dark);
-                                   Ink.Label(g, "Alan seç", 137, 0, 100, 52, 17, Ink.Dark, true);
+                                   Ink.Scan(g, 109, 27, Ink.Dark);
+                                   Ink.Label(g, "Scan code", 131, 0, 100, 52, 17, Ink.Dark, true);
                                });
-        shortcut = new Tile("Kısayolu değiştir", 20, 148, 322, 51, edit, delegate(Graphics g, bool hot) {
+        shortcut = new Tile("Change shortcut", 20, 148, 322, 51, edit, delegate(Graphics g, bool hot) {
             Ink.Box(g, hot ? Ink.Line : Ink.Card, 0, 0, 321, 70, 13);
             using (var pen = new Pen(Ink.Muted, 1.4f))
             {
@@ -184,26 +184,26 @@ partial class PanelForm : SoftForm
                 g.DrawLine(pen, 22, 29, 30, 29);
                 g.DrawLines(pen, new[] { new Point(298, 21), new Point(303, 26), new Point(298, 31) });
             }
-            Ink.Label(g, "Kısayol", 46, 0, 80, 51, 14, Ink.Text, true);
+            Ink.Label(g, "Shortcut", 46, 0, 80, 51, 14, Ink.Text, true);
             int w = Math.Min(156, Math.Max(40, 20 + key.Length * 7));
             Ink.Box(g, Ink.Bg, 284 - w, 12, w, 28, 7);
             Ink.Label(g, key, 284 - w, 11, w, 28, 13, Ink.Mint, true, true);
         });
-        startup = new Tile("Windows ile başlat", 20, 199, 322, 53, Toggle, delegate(Graphics g, bool hot) {
+        startup = new Tile("Start with Windows", 20, 199, 322, 53, Toggle, delegate(Graphics g, bool hot) {
             Ink.Box(g, hot ? Ink.Line : Ink.Card, 0, -16, 321, 68, 13);
             using (var p = new Pen(Ink.Line)) g.DrawLine(p, 16, 0, 305, 0);
             using (var b = new SolidBrush(Ink.Muted)) for (int i = 0; i < 4; i++)
                 g.FillRectangle(b, 17 + i % 2 * 10, 17 + i / 2 * 10, 8, 8);
-            Ink.Label(g, "Windows ile başlat", 46, 0, 205, 51, 14, Ink.Text, true);
+            Ink.Label(g, "Start with Windows", 46, 0, 205, 51, 14, Ink.Text, true);
             Ink.Box(g, enabled ? Ink.Mint : Color.SlateGray, 265, 15, 40, 22, 11);
             Ink.Box(g, enabled ? Ink.Dark : Color.White, enabled ? 286 : 268, 18, 16, 16, 8);
         });
-        var hide = new Tile("Simge durumuna küçült", 270, 17, 34, 34, Hide, delegate(Graphics g, bool hot) {
+        var hide = new Tile("Minimize", 270, 17, 34, 34, Hide, delegate(Graphics g, bool hot) {
             if (hot)
                 Ink.Box(g, Ink.Card, 0, 0, 33, 33, 9);
             using (var p = new Pen(Ink.Muted, 1.6f)) g.DrawLine(p, 11, 18, 23, 18);
         });
-        var close = new Tile("Saat yanına gizle", 307, 17, 34, 34, Hide, delegate(Graphics g, bool hot) {
+        var close = new Tile("Hide in system tray", 307, 17, 34, 34, Hide, delegate(Graphics g, bool hot) {
             if (hot)
                 Ink.Box(g, Color.FromArgb(125, 52, 65), 0, 0, 33, 33, 9);
             using (var p = new Pen(hot ? Color.White : Ink.Muted, 1.6f))
@@ -212,15 +212,19 @@ partial class PanelForm : SoftForm
                 g.DrawLine(p, 22, 12, 12, 22);
             }
         });
-        var exit = new Tile("Çıkış", 268, 315, 74, 36, quit, delegate(Graphics g, bool hot) {
-            Ink.Label(g, "Çıkış", 4, 0, 68, 36, 13, hot ? Color.Salmon : Ink.Muted, true, true);
+        var exit = new Tile("Exit", 268, 315, 74, 36, quit, delegate(Graphics g, bool hot) {
+            Ink.Label(g, "Exit", 4, 0, 68, 36, 13, hot ? Color.Salmon : Ink.Muted, true, true);
             using (var pen = new Pen(hot ? Color.Salmon : Ink.Muted, 1.5f))
             {
                 g.DrawArc(pen, 2, 12, 12, 12, -52, 284);
                 g.DrawLine(pen, 8, 10, 8, 17);
             }
         });
-        Controls.AddRange(new Control[] { capture, shortcut, startup, hide, close, exit });
+        var update = new Tile("Check for updates", 20, 315, 226, 36, delegate { Updates.Check(true); },
+            delegate(Graphics g, bool hot) {
+                Ink.Label(g, "v" + Updates.Current.ToString(3) + "   Check for updates", 4, 0, 222, 36, 13, hot ? Ink.Mint : Ink.Muted);
+            });
+        Controls.AddRange(new Control[] { update, capture, shortcut, startup, hide, close, exit });
         InitHistory();
         Resize += delegate
         {
@@ -249,9 +253,9 @@ partial class PanelForm : SoftForm
         }
 
         Ink.Label(g, "QRCopied", 72, 13, 182, 29, 20, Ink.Text, true);
-        Ink.Label(g, "QR  ·  Barkod  ·  Metin", 73, 40, 185, 22, 13, Ink.Muted);
-        Ink.Box(g, key.Length == 0 ? Color.Orange : Ink.Mint, 24, 330, 8, 8, 4);
-        Ink.Label(g, key.Length == 0 ? "Kısayol atanamadı" : "Taramaya hazır", 40, 316, 215, 35, 13, Ink.Muted);
+        Ink.Label(g, "Barcode and QR scanner", 73, 40, 225, 22, 13, Ink.Muted);
+
+
     }
     void Toggle()
     {
@@ -271,20 +275,20 @@ partial class PanelForm : SoftForm
         }
         catch (Exception)
         {
-            MessageBox.Show(this, "Başlangıç ayarı değiştirilemedi.", Text);
+            MessageBox.Show(this, "Could not change startup settings.", Text);
         }
         RefreshToggle();
     }
     void RefreshToggle()
     {
         enabled = File.Exists(link);
-        startup.AccessibleName = "Windows ile başlat " + (enabled ? "açık" : "kapalı");
+        startup.AccessibleName = "Start with Windows " + (enabled ? "on" : "off");
         startup.Invalidate();
     }
     public void UpdateKey(string name)
     {
         key = name;
-        shortcut.AccessibleName = "Kısayolu değiştir " + key;
+        shortcut.AccessibleName = "Change shortcut " + key;
         shortcut.Invalidate();
         Invalidate();
     }
@@ -305,7 +309,7 @@ class Notice : SoftForm
     string message = "";
     bool good;
     int duration;
-    public Notice() : base(288, 52)
+    public Notice() : base(326, 52)
     {
         TopMost = true;
         StartPosition = FormStartPosition.Manual;
@@ -376,12 +380,12 @@ class Notice : SoftForm
                 g.DrawLine(pen, 27, 31, 27, 32);
             }
         }
-        bool paste = good && message.EndsWith("kopyalandı");
-        Ink.Label(g, message, 49, 0, paste ? 169 : 229, 51, 14, Ink.Text, true);
+        bool paste = good && message.EndsWith("copied");
+        Ink.Label(g, message, 49, 0, paste ? 207 : 267, 51, 14, Ink.Text, true);
         if (paste)
         {
-            Ink.Box(g, Ink.Line, 220, 13, 54, 26, 7);
-            Ink.Label(g, "Ctrl+V", 220, 12, 54, 26, 13, Ink.Text, true, true);
+            Ink.Box(g, Ink.Line, 258, 13, 54, 26, 7);
+            Ink.Label(g, "Ctrl+V", 258, 12, 54, 26, 13, Ink.Text, true, true);
         }
     }
     protected override void Dispose(bool disposing)

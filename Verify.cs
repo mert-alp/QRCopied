@@ -11,7 +11,7 @@ class Verify
         string kind = null;
         string value =
             Task.Run(() => Reader.Recognize(b, new Rectangle(Point.Empty, b.Size), out kind)).GetAwaiter().GetResult();
-        bool ok = value == expected && (value == null || kind == type);
+        bool ok = value == expected && kind == type;
         Console.WriteLine("{0} {1} {2}ms {3}", ok ? "OK" : "FAIL", kind, time.ElapsedMilliseconds, value);
         if (!ok)
             fails++;
@@ -22,7 +22,15 @@ class Verify
         var writer = new BarcodeWriter { Format = f, Options = new ZXing.Common.EncodingOptions {
                                             Width = 500, Height = 210, Margin = 10, PureBarcode = true
                                         } };
-        using (var b = writer.Write(data)) Check(b, data, "Barkod");
+        using (var b = writer.Write(data))
+        {
+            if (f == BarcodeFormat.DATA_MATRIX)
+                Check(b, data, "Data Matrix");
+            else if (f == BarcodeFormat.PDF_417)
+                Check(b, data, "PDF417");
+            else
+                Check(b, data, "Barcode");
+        }
     }
     static int Main()
     {
@@ -42,12 +50,12 @@ class Verify
             {
                 g.Clear(Color.White);
                 Check(b, null, null);
-                foreach (string sample in new[] { "Türkçe karakterler\r\nİstanbul ve İzmir",
+                foreach (string sample in new[] { "Batch 2026\r\nSample product",
                                                   "Hello world\r\nScreen reader" })
                 {
                     g.Clear(Color.White);
                     g.DrawString(sample, font, Brushes.Black, 12, 12);
-                    Check(b, sample, "Metin");
+                    Check(b, null, null);
                 }
                 using (var qr = new BarcodeWriter {
                     Format = BarcodeFormat.QR_CODE,
@@ -55,7 +63,7 @@ class Verify
                 }.Write("QR first"))
                 {
                     g.DrawImageUnscaled(qr, 550, 0);
-                    Check(b, "QR first", "QR kodu");
+                    Check(b, "QR first", "QR code");
                 }
             }
         }

@@ -1,51 +1,57 @@
 # QRCopied
 
-Windows’ta ekrandan seçtiğin QR kodunu, barkodu veya yazıyı panoya kopyalar. **Ctrl + Shift + Q** tuşlarına bas, alanı sürükleyerek seç ve **Ctrl + V** ile yapıştır. İptal etmek için **Esc** tuşuna bas.
+Copy a barcode or QR code from your Windows screen. Press **Ctrl + Shift + Q**, drag around the code, then press **Ctrl + V** to paste its contents. Press **Esc** to cancel.
 
-![QRCopied ana penceresi](panel.png) ![Son kopyalananlar](history.png)
+[Download QRCopied 1.4.0 for Windows x64](https://joynubi.com/qr/1.4.0/QRCopied.exe) · [GitHub releases](https://github.com/mert-alp/QRCopied/releases)
 
-## Kararlı sürüm
+![Scan panel with shortcut and update controls](panel.png) ![Recent scans](history.png)
 
-[QRCopied.exe indir](https://github.com/mert-alp/QRCopied/releases/latest/download/QRCopied.exe) ve doğrudan çalıştır. Tek dosyadır. EXE imzasız olduğu için Windows uyarı gösterebilir.
+## Install or update
 
-Masaüstü kısayolu da istiyorsan PowerShell’de şu komutu çalıştır. Güncellemeden önce saat yanındaki QRCopied menüsünden **Çıkış** seçeneğini kullan.
+Run the downloaded EXE directly on Windows 10 or 11 with .NET Framework 4.8. The file is unsigned, so Windows may show a warning.
 
-```powershell
+For a desktop shortcut, review [install.ps1](install.ps1), exit QRCopied from the system tray, then run this in PowerShell.
+
+~~~powershell
 irm https://joynubi.com/qr | iex
-```
+~~~
 
-Bu komut Joynubi üzerinden [v1.1.0 kurulum betiğini](https://github.com/mert-alp/QRCopied/blob/v1.1.0/install.ps1) bilgisayarında çalıştırır. Önce betiği incele. Betik EXE dosyasını indirir, SHA-256 değerini kontrol eder ve uygulamayı `%LOCALAPPDATA%\Programs\QRCopied` klasörüne kurar. Yönetici izni gerekmez.
+The installer checks the SHA-256 digest and saves the app in <code>%LOCALAPPDATA%\Programs\QRCopied</code>. It runs without administrator access.
 
-## Kullanım
+QRCopied checks [the latest version](https://joynubi.com/qr/version.txt) at startup. You can also click **Check for updates** in the panel or tray menu. If a newer version exists, you decide whether to download it. Exit the app before replacing the EXE.
 
-- **Kısayol** satırına tıkla, yeni tuşlara bas ve **Kaydet** seçeneğini kullan.
-- **Windows ile başlat** seçeneği oturum açtığında uygulamayı saat yanında çalıştırır. Taşınabilir EXE’yi taşırsan bu ayarı kapatıp yeniden aç.
-- Pencereyi kapattığında uygulama saat yanında kalır. Tamamen kapatmak için **Çıkış** seçeneğini kullan.
+## Scan product labels
 
-![Başarılı tarama](notice.png) ![Boş seçim](warning.png)
+Select one symbol at a time. If a label contains both a 2D code and a linear barcode, the scanner tries the 2D code first. To copy the linear barcode, select just the bars and leave a little blank space on both sides.
 
-### Neleri okuyabilir?
+| Label | Tested formats |
+| --- | --- |
+| Retail and shipping | EAN-8, EAN-13, UPC-A, UPC-E, ITF-14 |
+| GS1 | GS1-128, DataBar (Omnidirectional / Limited / Expanded / Expanded Stacked), GS1 DataMatrix, GS1 QR, Digital Link QR |
+| Healthcare | HIBC Data Matrix and Code 128, GS1 DataMatrix samples for the Turkish medical device (ÜTS) and medicine (İTS) tracking systems |
+| Other linear codes | Code 39, Code 93, Code 128, Codabar |
+| Other 2D codes | QR, Micro QR, rMQR, Data Matrix, Aztec, MaxiCode, PDF417, Compact PDF417, MicroPDF417, DotCode |
 
-Önce QR kodu aranır. Ardından EAN-8, EAN-13, UPC-A, UPC-E, Code 39, Code 128, Data Matrix ve PDF417 denenir. Kod bulunmazsa Windows OCR seçilen alandaki yazıyı okur. Birden fazla kod varsa tek tek seç.
+QRCopied copies the decoded text. GS1 group separators (ASCII 29) can be invisible when pasted. The receiving application must support them. QRCopied does not query ÜTS or İTS, verify products, or open scanned links. DotCode support is experimental. Use a sharp image with clearly separated dots.
 
-Windows 10 veya 11 ve .NET Framework 4.8 gerekir. Metin tanıma, yüklü Türkçe ve İngilizce OCR paketlerini kullanır. Önce Türkçe denenir. Okunan yazıda özellikle rakamları kontrol et.
+![Successful scan](notice.png) ![Selection without a code](warning.png)
 
-### Gizlilik ve kaldırma
+## Shortcuts and privacy
 
-QRCopied görüntüyü bellekte işler. Son 10 farklı kopyayı uygulama belleğinde saklar. Son kopyalananlar bölümünde kayda tıklayarak tekrar kopyalayabilir, tek tek silebilir veya listeyi temizleyebilirsin. Küçültmek listeyi korur, uygulamadan çıkmak siler. Bağlantılar otomatik açılmaz. Kopyaladığın metin Windows panosuna gider. Windows pano geçmişi veya eşitleme açıksa kopyalar orada da kalabilir.
+Click **Shortcut** to change the default keys. The window closes to the system tray. **Recent scans** keeps the last 10 distinct values in memory. Click an entry to copy it again. Exiting clears the list. Windows clipboard history and sync have separate settings.
 
-Kaldırmak için Windows ile başlat seçeneğini kapat, uygulamadan çık ve EXE ile masaüstü kısayolunu sil. Betikle kurduysan %LOCALAPPDATA%\Programs\QRCopied klasörünü de silebilirsin. Kısayol tercihi `%LOCALAPPDATA%\QRCopied\shortcut.txt` dosyasındadır. Tercihi sıfırlamak için bu dosyayı sil.
+Screen images stay on your computer. The version check sends no scan data. To uninstall, turn off **Start with Windows**, exit, then delete the EXE, its shortcut and the <code>%LOCALAPPDATA%\QRCopied</code> folder containing the shortcut preference and extracted scanner library. If you used the installer, also remove its empty <code>%LOCALAPPDATA%\Programs\QRCopied</code> folder.
 
-## Kaynaktan derleme
+## Build and test
 
-64 bit Windows PowerShell ile depo klasöründe çalıştır.
+Run the following command from the repository in 64-bit Windows PowerShell with an interactive desktop.
 
-```powershell
+~~~powershell
 .\build.ps1 -Test
-```
+~~~
 
-Betik ZXing.Net 0.16.11 paketini NuGet’ten indirir, SHA-256 değerini doğrular ve Windows’un .NET Framework derleyicisiyle QRCopied.exe dosyasını oluşturur. OCR testleri için Türkçe ve İngilizce dil paketleri, pencere testleri için etkileşimli bir Windows oturumu gerekir.
+The build checks the NuGet packages against pinned hashes before compiling. Tests cover synthetic labels, mixed selections and difficult QR images. The fixtures contain sample data.
 
-## Lisans
+## License
 
-QRCopied [MIT](LICENSE) lisanslıdır. Uygulamaya gömülü [ZXing.Net](THIRD-PARTY.txt) kendi [Apache 2.0](Apache-2.0.txt) lisansını korur. Logo Nano Banana ile üretildi.
+[MIT](LICENSE). See [third-party notices](THIRD-PARTY.txt), [Apache 2.0](Apache-2.0.txt) and the [Zint license](ZINT-LICENSE.txt).

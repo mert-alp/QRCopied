@@ -17,10 +17,21 @@ try {
     } finally {
         $zip.Dispose()
     }
+    $native = 'zxingcpp.0.5.6.nupkg'
+    if (!(Test-Path $native)) {
+        Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/zxingcpp/0.5.6/$native" -UseBasicParsing -OutFile $native
+    }
+    if ((Get-FileHash $native).Hash -ne '3F4BD62386A6BAE649052BF8324E08DD03375B91B95F79B4F3EE537FFC777609') {
+        throw 'ZXingCpp package checksum mismatch.'
+    }
+    $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $native).Path)
+    try {
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('runtimes/win-x64/native/ZXing.dll'), "$PWD\MatrixNative.dll", $true)
+    } finally { $zip.Dispose() }
     . "$PSScriptRoot\compile.ps1"
     Build-QRCopied
     if ($Test) {
-        foreach ($name in 'Verify','TestKeys','Smoke','HistoryTest') {
+        foreach ($name in 'Verify','TestKeys','Smoke','HistoryTest','QrCases','NativeTest') {
             Build-QRCopied $name
             & ".\$name.exe"
             if ($LASTEXITCODE) { throw "$name failed" }

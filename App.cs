@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -128,12 +128,12 @@ class Binding : IDisposable
     public string Save(Keys next)
     {
         if (!Valid(next))
-            return "Geçersiz tuş birleşimi.";
+            return "Invalid shortcut.";
         if (next == Current && Id != 0)
             return null;
         int id = Id == 1 ? 2 : 1;
         if (!Register(next, id))
-            return "Bu kısayol kullanılamıyor. Başka bir tane dene.";
+            return "Shortcut unavailable. Try another one.";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -147,7 +147,7 @@ class Binding : IDisposable
         catch (Exception)
         {
             UnregisterHotKey(handle, id);
-            return "Ayar kaydedilemedi. Klasör izinlerini kontrol et.";
+            return "Could not save. Check folder permissions.";
         }
         if (Id != 0)
             UnregisterHotKey(handle, Id);
@@ -172,13 +172,13 @@ class ShortcutForm : SoftForm
     public ShortcutForm(Binding b) : base(362, 238)
     {
         binding = b;
-        Text = "QRCopied  •  Kısayol";
+        Text = "QRCopied  •  Shortcut";
         StartPosition = FormStartPosition.CenterScreen;
         MaximizeBox = MinimizeBox = false;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font = new Font("Segoe UI", 10);
         var title =
-            new Label { Text = "Yeni kısayola bas", ForeColor = Ink.Text, Font = new Font("Segoe UI Semibold", 14) };
+            new Label { Text = "Press a new shortcut", ForeColor = Ink.Text, Font = new Font("Segoe UI Semibold", 14) };
         title.SetBounds(20, 13, 320, 32);
         StartPosition = FormStartPosition.CenterParent;
         field.BorderStyle = BorderStyle.None;
@@ -188,11 +188,11 @@ class ShortcutForm : SoftForm
         field.Font = new Font("Segoe UI Semibold", 16);
         field.SetBounds(31, 59, 300, 36);
         status.SetBounds(22, 112, 318, 60);
-        var reset = new Button { Text = "Varsayılan" };
+        var reset = new Button { Text = "Default" };
         reset.SetBounds(22, 179, 108, 38);
-        var cancel = new Button { Text = "İptal", DialogResult = DialogResult.Cancel };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
         cancel.SetBounds(153, 179, 84, 38);
-        save.Text = "Kaydet";
+        save.Text = "Save";
         save.SetBounds(246, 179, 94, 38);
         foreach (var btn in new[] { reset, cancel, save })
         {
@@ -226,7 +226,7 @@ class ShortcutForm : SoftForm
         Choose(b.Current);
         if (b.Id == 0)
         {
-            status.Text = "Kısayol kullanımda. Yeni bir birleşim seç.";
+            status.Text = "Shortcut in use. Choose another one.";
             status.ForeColor = Color.Salmon;
         }
     }
@@ -241,7 +241,7 @@ class ShortcutForm : SoftForm
     {
         Keys code = k & Keys.KeyCode;
         if (code == Keys.LWin || code == Keys.RWin) {
-            status.Text = "Windows tuşu desteklenmiyor. Ctrl veya Alt ile bir tuş seç.";
+            status.Text = "Use Ctrl or Alt instead of the Windows key.";
             status.ForeColor = Color.Salmon;
             return;
         }
@@ -249,7 +249,7 @@ class ShortcutForm : SoftForm
         field.Text = Binding.Label(k);
         save.Enabled = Binding.Valid(k);
         status.ForeColor = save.Enabled ? Ink.Muted : Color.Salmon;
-        status.Text = "Ctrl veya Alt ile harf ya da rakam seç.\nF1–F11 tek başına da kullanılabilir.";
+        status.Text = "Use Ctrl or Alt with a letter or digit.\nF1 to F11 also work on their own.";
     }
     protected override bool ProcessCmdKey(ref Message msg, Keys k)
     {
@@ -266,12 +266,12 @@ class Host : NativeWindow, IDisposable
 {
     readonly Binding binding;
     readonly PanelForm panel;
-    readonly ToolStripMenuItem scan = new ToolStripMenuItem("Alan seç");
+    readonly ToolStripMenuItem scan = new ToolStripMenuItem("Scan code");
     void RefreshKey()
     {
         scan.ShortcutKeyDisplayString = binding.Id == 0 ? "" : Binding.Label(binding.Current);
         panel.UpdateKey(scan.ShortcutKeyDisplayString);
-        tray.Text = binding.Id == 0 ? "QRCopied  •  Tıklayarak seç" : "QRCopied  •  " + scan.ShortcutKeyDisplayString;
+        tray.Text = binding.Id == 0 ? "QRCopied  •  Click to scan" : "QRCopied  •  " + scan.ShortcutKeyDisplayString;
     }
     void Edit()
     {
@@ -284,7 +284,7 @@ class Host : NativeWindow, IDisposable
                 {
                     RefreshKey();
                     selection = Rectangle.Empty;
-                    Info("Kısayol kaydedildi", true);
+                    Info("Shortcut saved", true);
                 }
             }
         }
@@ -318,8 +318,9 @@ class Host : NativeWindow, IDisposable
         };
         menu.Items.Add(scan);
         RefreshKey();
-        menu.Items.Add("Kısayolu değiştir…", null, delegate { settings.Set(); });
-        menu.Items.Add("Çıkış", null, delegate {
+        menu.Items.Add("Change shortcut…", null, delegate { settings.Set(); });
+        menu.Items.Add("Check for updates", null, delegate { Updates.Check(true); });
+        menu.Items.Add("Exit", null, delegate {
             if (!busy)
                 Application.ExitThread();
         });
@@ -346,8 +347,9 @@ class Host : NativeWindow, IDisposable
                 panel.OpenPanel();
         };
         timer.Start();
+        Updates.Check(false);
         if (binding.Id == 0)
-            Info("Kısayol kullanımda");
+            Info("Shortcut in use");
     }
     protected override void WndProc(ref Message m)
     {
@@ -394,37 +396,33 @@ class Host : NativeWindow, IDisposable
                     {
                         value = await System.Threading.Tasks.Task.Run(() => Reader.Recognize(shot, box, out kind));
                     }
-                    catch (InvalidOperationException)
-                    {
-                        Info("OCR dil paketi gerekli");
-                        return;
-                    }
                     catch (Exception)
                     {
-                        Info("Alan okunamadı");
+                        Info("Could not read selection");
                         return;
                     }
                     if (String.IsNullOrEmpty(value))
                     {
-                        Info("Kod veya metin bulunamadı");
+                        Info("No code found");
                         return;
                     }
                     try
                     {
                         Reader.Copy(value);
-                        panel.Remember(kind,value);
-                        Info(kind + " kopyalandı", true);
+                        if (kind == "Data Matrix") kind = "2D code";
+                        panel.Remember(kind, value);
+                        Info(kind + " copied", true);
                     }
                     catch (Exception)
                     {
-                        Info("Panoya kopyalanamadı");
+                        Info("Could not copy to clipboard");
                     }
                 }
             }
         }
         catch (Exception)
         {
-            Info("Ekran okunamadı");
+            Info("Could not capture screen");
         }
         finally
         {
@@ -473,24 +471,34 @@ class Reader
             reader.Options.TryInverted = true;
             reader.Options.PossibleFormats = new[] { ZXing.BarcodeFormat.QR_CODE };
             var result = reader.Decode(cut);
-            if (result != null)
-            {
-                kind = "QR kodu";
-                return result.Text;
+            if(result!=null && result.BarcodeFormat==ZXing.BarcodeFormat.QR_CODE){
+                kind="QR code";return result.Text;
             }
-            reader.Options.PossibleFormats =
-                new[] { ZXing.BarcodeFormat.EAN_8,       ZXing.BarcodeFormat.EAN_13,  ZXing.BarcodeFormat.UPC_A,
-                        ZXing.BarcodeFormat.UPC_E,       ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.CODE_128,
-                        ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.PDF_417 };
-            reader.AutoRotate = true;
-            result = reader.Decode(cut);
-            if (result != null)
+            var matrix=Matrix.Read(cut,out kind);
+            if(!String.IsNullOrEmpty(matrix))return matrix;
+            var retry = QrRetry.Decode(reader, cut, box.Width, box.Height, out kind);
+            if (!String.IsNullOrEmpty(retry)) return retry;
+            var barcode = Matrix.Read(cut, out kind, true);
+            // A reduced pass gives wide bars more whitespace relative to nearby borders.
+            if (barcode == null && Math.Max(cut.Width, cut.Height) > 600)
             {
-                kind = "Barkod";
-                return result.Text;
+                using (var small = new Bitmap(cut, Math.Max(1, cut.Width / 2), Math.Max(1, cut.Height / 2)))
+                    barcode = Matrix.Read(small, out kind, true);
             }
-            kind = "Metin";
-            return TextScan.Read(cut);
+            if (barcode == null) barcode = QrRetry.Bars(cut, out kind);
+            // ZXing-C++ normalizes UPC to GTIN-13. Restore the printed UPC digits
+            // only when the UPC decoder independently recognizes the symbol.
+            if (barcode != null && barcode.Length == 13 && barcode[0] == '0')
+            {
+                reader.Options.PossibleFormats = new[] { ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.UPC_A };
+                reader.AutoRotate = true;
+                var upc = reader.Decode(cut);
+                if (upc != null && upc.BarcodeFormat == ZXing.BarcodeFormat.UPC_E &&
+                    "0" + ZXing.OneD.UPCEReader.convertUPCEtoUPCA(upc.Text) == barcode) return upc.Text;
+                if (upc != null && upc.BarcodeFormat == ZXing.BarcodeFormat.UPC_A &&
+                    "0" + upc.Text == barcode) return upc.Text;
+            }
+            return barcode;
         }
     }
 }
@@ -591,7 +599,7 @@ class Picker : Form
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             Ink.Box(g, Ink.Bg, r.X, r.Y, r.Width, r.Height, 14);
             using (var f = new Font("Segoe UI", 11, FontStyle.Bold))
-                TextRenderer.DrawText(g, "Alanı sürükleyerek seç    ·    Esc iptal", f, r, Color.White,
+                TextRenderer.DrawText(g, "Select a code    ·    Esc to cancel", f, r, Color.White,
                                       TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }
