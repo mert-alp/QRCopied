@@ -1,0 +1,5 @@
+QRCopied embeds the unmodified .NET Framework 4.8 binary from ZXing.Net 0.16.11.
+ZXing.Net by Michael Jahn and contributors, based on ZXing by the ZXing authors.
+Source: https://github.com/micjahn/ZXing.Net
+Package: https://www.nuget.org/packages/ZXing.Net/0.16.11
+License: Apache License 2.0 (see Apache-2.0.txt).
